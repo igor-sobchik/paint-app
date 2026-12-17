@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" />
+    <title>Select a region</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        /* Transparent: in live mode the real screen shows through until the frozen frame is in. */
+        background: transparent;
+        cursor: crosshair;
+        user-select: none;
+        font: 12px 'Segoe UI', system-ui, sans-serif;
+      }
+      #shot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        visibility: hidden;
+      }
+      body.has-frame #shot {
+        visibility: visible;
+      }
+      /* The frozen image must never start the browser's own image drag (it eats the pointer). */
+      #shot {
+        pointer-events: none;
+        -webkit-user-drag: none;
+        user-select: none;
+      }
+      #dim {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+      }
+      /* While a rectangle is drawn the dimming moves to its huge shadow, so the rectangle itself is
+         a clear window onto the frozen image underneath: what shows inside is the image, in place. */
+      body.selecting #dim {
+        display: none;
+      }
+      #sel {
+        position: absolute;
+        display: none;
+        box-sizing: border-box;
+        background: transparent;
+        outline: 1px solid #5b9dff;
+        box-shadow: 0 0 0 100000px rgba(0, 0, 0, 0.45);
+        pointer-events: none;
+      }
+      #label {
+        position: absolute;
+        display: none;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: #1b1e24;
+        color: #dfe3ea;
+        border: 1px solid #3a404c;
+        white-space: nowrap;
+      }
+      #hint {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgba(27, 30, 36, 0.92);
+        color: #dfe3ea;
+        border: 1px solid #3a404c;
+        font-size: 13px;
+      }
+      #hint button {
+        margin-left: 8px;
+        padding: 2px 10px;
+        border-radius: 6px;
+        border: 1px solid #3a404c;
+        background: #22262e;
+        color: #dfe3ea;
+        font: inherit;
+        cursor: pointer;
+      }
+      #hint button:hover {
+        background: #2a2f38;
+      }
+      #countdown {
+        color: #8a93a3;
+        margin-left: 8px;
+      }
+      #hint kbd {
+        font: inherit;
+        padding: 0 4px;
+        border: 1px solid #3a404c;
+        border-radius: 3px;
+        background: #22262e;
+      }
+      .vline,
+      .hline {
+        position: absolute;
+        background: rgba(91, 157, 255, 0.6);
+        pointer-events: none;
+      }
+      .vline {
+        width: 1px;
+        top: 0;
+        bottom: 0;
+      }
+      .hline {
+        height: 1px;
+        left: 0;
+        right: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <img id="shot" alt="" draggable="false" />
+    <div id="dim"></div>
+    <div id="sel"></div>
+    <div class="vline" id="vl"></div>
+    <div class="hline" id="hl"></div>
+    <div id="label"></div>
+    <div id="hint">Drag to select a region · <kbd>Esc</kbd> or right-click cancels <button id="cancel" type="button">Cancel</button><span id="countdown"></span></div>
+    <script type="module" src="./src/overlay.ts"></script>
+  </body>
+</html>
